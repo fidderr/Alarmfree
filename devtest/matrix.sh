@@ -290,7 +290,13 @@ s11() {
     scenario s12_passed_during_restart
     T=$(now_s)
     if await_sound 60; then
-        pass "rang late after the restart, ${SOUND_AT}s after the boot"
+        local fgs
+        fgs=$(ring_service_problems)
+        if [ -z "$fgs" ]; then
+            pass "rang late after the restart, ${SOUND_AT}s after the boot"
+        else
+            fail "rang late after the restart, but${fgs#;}"
+        fi
     else
         fail "no late ring, armed '$(armed_at_ms c)' os_alarm=$(os_has_alarm && echo yes || echo NO), state=$(state c)"
     fi
@@ -4190,6 +4196,46 @@ s62p() {
     dev content call --uri content://media --method scan_volume --arg external_primary > /dev/null 2>&1
     if [ -z "$problems" ]; then
         pass "a 12 MP photo taken sideways comes in small and upright, and shows behind the time"
+    else
+        fail "${problems#; }"
+    fi
+}
+
+# The ring service is a system exempted (alarm) foreground service: Android lists it in the foreground with that type (from Android
+# 14), a ring with another app in front still holds the audio focus and plays (Android 15 grants focus to an app that is not in
+# front only while it runs a foreground service), Android 17 does not mute the alarm's player, and on no version did Android
+# refuse the service its type or its start.
+s71() {
+    scenario s71_ring_service_system_exempted
+    fresh
+    next_minute 20
+    seed a "$(alarm_json a "$T_H" "$T_M" "$EVERY_DAY" null)"
+    arm a
+    probe_other_apps
+    log_clear -b all
+    local problems="" sdk hardening
+    sdk=$(sdk_level)
+    if ! await_ring a 40; then
+        fail "$RING_WHY"
+        return
+    fi
+    ring_service_dump > "$OUT/s71_ring_service.txt"
+    dev dumpsys audio > "$OUT/s71_audio.txt"
+    problems=$(ring_service_problems)
+    if [ "$sdk" -ge 35 ]; then
+        holds_audio_focus || problems="$problems; the ring does not hold the audio focus (another app was in front: $(top_activity))"
+    fi
+    sound_on || problems="$problems; no alarm sound is playing"
+    if [ "$sdk" -ge 37 ]; then
+        # Android 17 writes AudioHardening lines for an app that targets older than 37 even when nothing is held back ("would be"):
+        # the old build (media playback) has the same lines. What counts is the outcome: the alarm's player is not muted.
+        alarm_player_muted && problems="$problems; Android 17 muted the alarm's player"
+        hardening=$(grep -c "AudioHardening.*$PKG" "$OUT/s71_audio.txt")
+        [ "$hardening" = 0 ] || note "Android 17 lists $hardening AudioHardening line(s) for the app (advisory, the app targets below 37): $(grep -m1 "AudioHardening.*$PKG" "$OUT/s71_audio.txt" | cut -c1-160)"
+    fi
+    on_screen "Turn off" 15 && tap_turn_off || problems="$problems; the ring could not be turned off: ${TURN_OFF_WHY:-no ring screen}"
+    if [ -z "$problems" ]; then
+        pass "the ring service ran as system exempted (API $sdk), with the audio focus and its sound, and nothing was refused"
     else
         fail "${problems#; }"
     fi

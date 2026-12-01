@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: fidderr/mobile-sentinel
-          ref: 647489cb9e1cc2a553357dfb21587535ca7e4a32 # tag v0.7.2 (the crates.io release the Cargo.toml names)
+          ref: 127b8588bdde25ee3b3558eb4c2dae772241c1a8 # branch fgs-system-exempted (SDK 0.8.0), until the SDK is published
           path: mobile-sentinel
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -164,6 +164,9 @@ jobs:
           # working directory, which only resolves on Linux with this link (SDK 0.7.0 bug, reported in devtest/CI.md).
           mkdir -p target/sentinel-android/target && ln -sfn .. target/sentinel-android/target/sentinel-android
           TARGET=x86_64-linux-android bash ./build.sh
+      # What the APK declares: the ring service is system exempted and nothing says media playback (also on a cache hit).
+      - name: Manifest of the APK
+        run: REQUIRE=1 bash Alarmfree/devtest/apk_manifest.test.sh
       - uses: actions/upload-artifact@v5
         with:
           name: apk
