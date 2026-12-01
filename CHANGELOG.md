@@ -7,6 +7,25 @@ and this project aims to adhere to [Semantic Versioning](https://semver.org/spec
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-01
+
+versionCode 12603. Needs mobile-sentinel 0.8.0.
+
+### Changed
+
+- **The ringing alarm now runs as an alarm service, not as media playback.** Google Play did not accept "media playback" for
+  an alarm that rings by itself. The alarm sounds, vibrates and shows its screen exactly as before, on every Android version from 9
+  to 17; only the name Android and Play know the service by changed. The store listing's foreground service declaration and its
+  video say the same (`store/README.md`).
+
+### Tests
+
+- A check of the built APK (`devtest/apk_manifest.test.sh`): the alarm service permission and type are in it and media
+  playback is not. On the emulators (scenario s76, and the restart scenario s12) a ring checks that the system lists the service
+  in the foreground with the alarm type (Android 14 and up), that the alarm sounds and, with another app in front, holds the audio
+  focus (Android 16 and up; Android 15 refuses the request with the old media playback type as well, the sound plays all the same),
+  that Android 17 does not mute it, and that no ring on any version, also right after a restart, logs a refused foreground service.
+
 ## [0.7.2] - 2026-11-27
 
 versionCode 12602. Needs mobile-sentinel 0.7.2.

@@ -1251,6 +1251,38 @@ sound_on() {
 }
 sound_off() { ! sound_on; }
 
+# ---- What Android says of the ring service: its foreground type, the audio focus, the services it refused ----
+RING_SERVICE=com.mobilesentinel.SentinelForegroundService
+# The system's record of the running ring service (Android 14 and up list its foreground service type in it).
+ring_service_dump() { dev "dumpsys activity services $PKG/$RING_SERVICE" | tr -d '\r'; }
+# The foreground service type of the ring service as a number, read from the `isForeground=true ... types=0x...` line of its record;
+# empty when it is not in the foreground (Android 14 prints it as types=00000400, later versions as types=0x00000400). 1024 (0x400) is system exempted.
+ring_service_type() {
+    local hex
+    hex=$(ring_service_dump | sed -nE 's/.*isForeground=true .*types=(0x)?([0-9a-fA-F]+).*/\2/p' | head -n 1)
+    [ -z "$hex" ] || echo $((16#$hex))
+}
+# Whether this app holds audio focus now (the focus stack of the audio service lists the holder's package).
+holds_audio_focus() { dev dumpsys audio | tr -d '\r' | sed -n '/Audio Focus stack/,/^$/p' | grep -q "pack: $PKG"; }
+# The app's alarm player is started but muted (Android 17's background audio hardening, or a call).
+alarm_player_muted() { dev dumpsys audio | tr -d '\r' | grep -E "u/pid:$APP_UID/[0-9]+ .*state:started.*(USAGE_ALARM|usage=4 )" | grep 'mutedState:' | grep -q -v 'mutedState:none'; }
+# The lines of the log (stdin) that say Android refused the ring service its foreground type or its start.
+FGS_REFUSED='ForegroundServiceTypeNotAllowedException|MissingForegroundServiceTypeException|ForegroundServiceStartNotAllowedException|SecurityException|startForeground failed'
+fgs_refused_lines() { grep -E "$FGS_REFUSED" | grep -E "$PKG|startForeground failed|SentinelForegroundService"; }
+# What is wrong with the ring service while it rings, as "; reason" parts (empty when nothing): the system lists it as a foreground service (on every version), from Android 14 with the
+# system exempted type, and on no version did the log say Android refused it its type or its start.
+ring_service_problems() {
+    local type refused out=""
+    ring_service_dump | grep -q 'isForeground=true' || out="$out; the system does not list the ring service as a foreground service"
+    if [ "$(sdk_level)" -ge 34 ]; then
+        type=$(ring_service_type)
+        [ "$type" = 1024 ] || out="$out; the ring service's foreground type is '${type:-none}', not 1024 (0x400, system exempted)"
+    fi
+    refused=$(adb_ logcat -d -b all 2> /dev/null | tr -d '\r' | fgs_refused_lines | head -n 3)
+    [ -z "$refused" ] || out="$out; Android refused the service: $refused"
+    echo "$out"
+}
+
 # Milliseconds from the alarm being delivered until the sound plays, from the
 # log (needs the log since the alarm). Empty when either line is missing.
 ring_ms() {
