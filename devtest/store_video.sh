@@ -6,16 +6,32 @@
 #
 # Usage: bash devtest/store_video.sh    -> release/AlarmFree-foreground-service.mp4
 cd "$(dirname "$0")/.." || exit 1
-export APK="${APK:-target/dx/alarmfree/debug/android/app/app/build/outputs/apk/debug/app-debug.apk}"
+export APK="${APK:-build/alarmfree-slint-debug.apk}"
 export AVD="${AVD:-afg16}" SERIAL="${SERIAL:-emulator-5558}" OUT="devtest-out/store"
+. devtest/tiers.sh
+export EMULATOR_GPU="${EMULATOR_GPU:-$(gpu_for "$AVD")}"
 RESULTS="$OUT/results_video.txt"
 CURRENT=store_video
 . devtest/lib.sh
+mkdir -p "$OUT"
 : > "$RESULTS"
 FFMPEG=${FFMPEG:-ffmpeg}
+# The sum on screen, answered with the keys (the same as solve_math in matrix.sh).
+solve_math() {
+    local digit digits sum answer
+    sum=$(all_texts | grep -m1 -E '^[0-9]+ ?[+×−x*-] ?[0-9]+')
+    answer=$(($(echo "$sum" | sed 's/×/*/; s/−/-/; s/ //g')))
+    digits="$answer"
+    while [ -n "$digits" ]; do
+        digit=${digits:0:1}
+        digits=${digits:1}
+        tap_in "$digit" L 0.1
+    done
+}
 FINAL=release/AlarmFree-foreground-service.mp4
 mkdir -p release
 
+claim_device
 reboot_and_wait || { echo "the emulator did not start"; exit 1; }
 said=$(adb_ install -r -g "$APK" 2>&1)
 case "$said" in *Success*) ;; *) echo "install failed: $said"; exit 1 ;; esac
@@ -28,16 +44,14 @@ dev settings put system time_12_24 24
 fresh
 use_settings '"Dark"' '"English"' '"setup_done":true,"language_follows_phone":false,"less_motion":false,"time_format":"H24","accent":"Blue"'
 next_minute 40
-ALARM_EXTRA=',"note":"Take the laptop charger","ring_look":{"backdrop":"Aurora"}'
 seed wake "$(alarm_json wake "$T_H" "$T_M" "$EVERY_DAY" null air 0 0 3 5 '[["challenge.math","{\"difficulty\":\"easy\"}"]]')"
-ALARM_EXTRA=
 {
     printf "UPDATE alarms SET data = replace(data, '\"label\":\"wake\"', '\"label\":\"Wake up\"') WHERE id='wake';\n"
     printf "UPDATE alarms SET data = replace(data, '\"enabled\":true', '\"enabled\":false') WHERE id='wake';\n"
 } | sql
 HM=$(printf '%02d:%02d' "$T_H" "$T_M")
 start_app
-on_screen .alarm-card 20 || { echo "no list"; exit 1; }
+on_screen "Wake up" 30 || { echo "no list: $(texts_of)"; exit 1; }
 sleep 1
 
 dev rm -f /sdcard/fgs.mp4
@@ -47,23 +61,17 @@ sleep 1.5
 REC_START=$SECONDS
 sleep 2
 T_SWITCH=$((SECONDS - REC_START))
-click .alarm-switch 0 3
+tap "On or off: Wake up" 0 3
 T_LOCK=$((SECONDS - REC_START))
 dev input keyevent KEYCODE_SLEEP
-if await_ring wake 75 && on_screen .ring-off 20; then
+if await_ring wake 75 && on_screen "Turn off" 20; then
     T_RING=$((SECONDS - REC_START))
     sleep 7
     T_STOP=$((SECONDS - REC_START))
-    click .ring-off 0 1.5
-    on_screen .math-expression 5 || echo "no challenge"
-    SUM=$(read_text .math-expression)
-    digits=$(($(echo "$SUM" | sed 's/×/*/; s/ //g')))
-    while [ -n "$digits" ]; do
-        js "[...document.querySelectorAll('.math-key')].find(k => k.textContent === '${digits:0:1}').click(); return 'ok'" > /dev/null
-        digits=${digits:1}
-        sleep 0.7
-    done
-    solved() { state_is wake scheduled; }
+    tap "Turn off" 0 1.5
+    on_screen "Solve the math problem" 10 || echo "no challenge"
+    solve_math
+    solved() { state_is wake scheduled && [ "$(outcomes solved)" = 1 ]; }
     wait_for 8 solved || echo "solving it did not end it: state=$(state wake)"
     sleep 4
 else
@@ -87,7 +95,8 @@ C="$OUT/captions"
 mkdir -p "$C"
 printf 'The user switches on\nan alarm for %s.' "$HM" > "$C/1.txt"
 printf 'The phone is locked,\nthe app is in the background.' > "$C/2.txt"
-printf '%s: the alarm rings over the lock screen.\nIts sound plays from a foreground service\n(system exempted: an alarm). The recording has no audio.' "$HM" > "$C/3.txt"
+printf '%s: the alarm rings over the lock screen.\nIts sound plays from a foreground service\n(system exempted: an alarm).
+The recording has no audio.' "$HM" > "$C/3.txt"
 printf 'The user stops it by solving a sum.\nThe sound and the foreground service stop.' > "$C/4.txt"
 FONT="C\\:/Windows/Fonts/segoeui.ttf"
 cap() { # file from to
