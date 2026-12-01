@@ -4202,8 +4202,7 @@ s62p() {
 }
 
 # The ring service is a system exempted (alarm) foreground service: Android lists it in the foreground with that type (from Android
-# 14), a ring with another app in front plays and from Android 16 holds the audio focus (Android 15 refuses the request, also for
-# the old media playback type: a NOTE), Android 17 does not mute the alarm's player, and on no version did Android
+# 14), a ring with another app in front plays and holds the audio focus from Android 15 on (other audio stops or ducks), Android 17 does not mute the alarm's player, and on no version did Android
 # refuse the service its type or its start.
 s76() {
     scenario s76_ring_service_system_exempted
@@ -4220,15 +4219,13 @@ s76() {
         return
     fi
     ring_service_dump > "$OUT/s76_ring_service.txt"
-    dev dumpsys audio > "$OUT/s76_audio.txt"
     problems=$(ring_service_problems)
-    if [ "$sdk" -ge 36 ]; then
-        holds_audio_focus || problems="$problems; the ring does not hold the audio focus (the top activity was: $(top_activity))"
-    elif [ "$sdk" -ge 35 ] && ! holds_audio_focus; then
-        # Android 15 answers the ring's focus request with "DENIED" (AS.HardeningEnforcer, procState 4) on every run, with the old media
-        # playback build as well (afg15, 2026-12-01): the sound plays all the same, only other apps' audio is not asked to stop.
-        note "Android 15 refused the ring's audio focus request, as it did for the old media playback build: $(adb_ logcat -d -b all 2> /dev/null | tr -d '\015' | grep -m1 'HardeningEnforcer.*Focus request DENIED' | cut -c1-120)"
+    if [ "$sdk" -ge 35 ]; then
+        # The ring starts from a receiver: Android 15 refuses the focus request of that first moment ("Focus request DENIED", AS.HardeningEnforcer)
+        # and grants it when the ring asks again once the app's screen is up and the service went to the foreground again.
+        wait_for 10 holds_audio_focus || problems="$problems; the ring does not hold the audio focus (the top activity was: $(top_activity))"
     fi
+    dev dumpsys audio > "$OUT/s76_audio.txt"
     sound_on || problems="$problems; no alarm sound is playing"
     if [ "$sdk" -ge 37 ]; then
         # Android 17 writes AudioHardening lines for an app that targets older than 37 even when nothing is held back ("would be"):

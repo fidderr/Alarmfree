@@ -92,6 +92,8 @@ chrono-tz = "0.10"
 tokio = { version = "1", features = ["rt", "macros", "time"] }
 
 [patch.crates-io]
+# The SDK branch ring-audio (the ring asks for the audio focus again), until it is released.
+mobile-sentinel = { git = "https://github.com/fidderr/mobile-sentinel", rev = "b8fca3a62f00a2c3169bf1e51c857452cbd846b4" }
 accesskit = { git = "https://github.com/fidderr/accesskit", rev = "f835f773c9259d3f71c8018810a96317465b5770" }
 accesskit_consumer = { git = "https://github.com/fidderr/accesskit", rev = "f835f773c9259d3f71c8018810a96317465b5770" }
 accesskit_android = { git = "https://github.com/fidderr/accesskit", rev = "f835f773c9259d3f71c8018810a96317465b5770" }

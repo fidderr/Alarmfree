@@ -7,6 +7,14 @@ and this project aims to adhere to [Semantic Versioning](https://semver.org/spec
 
 ## [Unreleased]
 
+### Fixed
+
+- On Android 15 the ring now takes the audio focus, so music or video from another app stops or ducks while the alarm rings (Android 15 refused the first request; the ring asks again once its screen is up). From the SDK branch `ring-audio`, until it is released.
+
+### Tests
+
+- Scenario s76 now requires the audio focus from Android 15 on (before: from Android 16).
+
 ## [0.7.3] - 2026-12-01
 
 versionCode 12603. Needs mobile-sentinel 0.8.0.
