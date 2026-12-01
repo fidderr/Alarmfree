@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: fidderr/mobile-sentinel
-          ref: b8fca3a62f00a2c3169bf1e51c857452cbd846b4 # branch ring-audio of the SDK (the Cargo.toml patch names the same commit)
+          ref: 255608bd1cd0910ce51b1761faea53aea569e91f # tag v0.8.1 (the crates.io release the Cargo.toml names)
           path: mobile-sentinel
       - uses: dtolnay/rust-toolchain@stable
         with:
