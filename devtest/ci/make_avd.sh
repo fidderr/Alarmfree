@@ -21,7 +21,18 @@ image="system-images;android-$api;$tag;x86_64"
 cores=4
 case "$opts" in *+c2+*) cores=2 ;; *+c3+*) cores=3 ;; esac
 yes | "$bin/sdkmanager" --licenses > /dev/null || true
-"$bin/sdkmanager" --install "$image" "emulator" "platform-tools" > /dev/null
+# The download from Google can break off ("Premature EOF", run 46702838632, before any scenario): asked again, three times at most,
+# and every new try is a warning in the job.
+installed=""
+for try in 1 2 3; do
+    if "$bin/sdkmanager" --install "$image" "emulator" "platform-tools" > /dev/null; then
+        installed=1
+        break
+    fi
+    echo "::warning::sdkmanager could not install $image (try $try of 3)"
+    sleep 20
+done
+[ -n "$installed" ] || { echo "sdkmanager could not install $image in 3 tries"; exit 1; }
 echo no | "$bin/avdmanager" create avd -n "$avd" -k "$image" -d pixel --force
 cfg="$ANDROID_AVD_HOME/$avd.avd/config.ini"
 # avdmanager of cmdline-tools 12.0 writes target=android-0 for an Android 17 image, and Android 17 then aborts in the graphics
