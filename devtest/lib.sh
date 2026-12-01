@@ -1256,10 +1256,10 @@ RING_SERVICE=com.mobilesentinel.SentinelForegroundService
 # The system's record of the running ring service (Android 14 and up list its foreground service type in it).
 ring_service_dump() { dev "dumpsys activity services $PKG/$RING_SERVICE" | tr -d '\r'; }
 # The foreground service type of the ring service as a number, read from the `isForeground=true ... types=0x...` line of its record;
-# empty when it is not in the foreground. 1024 (0x400) is system exempted.
+# empty when it is not in the foreground (Android 14 prints it as types=00000400, later versions as types=0x00000400). 1024 (0x400) is system exempted.
 ring_service_type() {
     local hex
-    hex=$(ring_service_dump | sed -nE 's/.*isForeground=true .*types=0x([0-9a-fA-F]+).*/\1/p' | head -n 1)
+    hex=$(ring_service_dump | sed -nE 's/.*isForeground=true .*types=(0x)?([0-9a-fA-F]+).*/\2/p' | head -n 1)
     [ -z "$hex" ] || echo $((16#$hex))
 }
 # Whether this app holds audio focus now (the focus stack of the audio service lists the holder's package).

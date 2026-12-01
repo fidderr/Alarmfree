@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: fidderr/mobile-sentinel
-          ref: 127b8588bdde25ee3b3558eb4c2dae772241c1a8 # branch fgs-system-exempted (SDK 0.8.0), until the SDK is published
+          ref: 0bde9a76ecf6bcaef48dd66dfe04a09adb73c304 # branch fgs-system-exempted (SDK 0.8.0), until the SDK is published
           path: mobile-sentinel
       - uses: dtolnay/rust-toolchain@stable
         with:

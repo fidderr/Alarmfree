@@ -4202,8 +4202,8 @@ s62p() {
 }
 
 # The ring service is a system exempted (alarm) foreground service: Android lists it in the foreground with that type (from Android
-# 14), a ring with another app in front still holds the audio focus and plays (Android 15 grants focus to an app that is not in
-# front only while it runs a foreground service), Android 17 does not mute the alarm's player, and on no version did Android
+# 14), a ring with another app in front plays and from Android 16 holds the audio focus (Android 15 refuses the request, also for
+# the old media playback type: a NOTE), Android 17 does not mute the alarm's player, and on no version did Android
 # refuse the service its type or its start.
 s76() {
     scenario s76_ring_service_system_exempted
@@ -4222,8 +4222,12 @@ s76() {
     ring_service_dump > "$OUT/s76_ring_service.txt"
     dev dumpsys audio > "$OUT/s76_audio.txt"
     problems=$(ring_service_problems)
-    if [ "$sdk" -ge 35 ]; then
+    if [ "$sdk" -ge 36 ]; then
         holds_audio_focus || problems="$problems; the ring does not hold the audio focus (another app was in front: $(top_activity))"
+    elif [ "$sdk" -ge 35 ] && ! holds_audio_focus; then
+        # Android 15 answers the ring's focus request with "DENIED" (AS.HardeningEnforcer, procState 4) on every run, with the old media
+        # playback build as well (afg15, 2026-12-01): the sound plays all the same, only other apps' audio is not asked to stop.
+        note "Android 15 refused the ring's audio focus request, as it did for the old media playback build: $(adb_ logcat -d -b all 2> /dev/null | tr -d '\015' | grep -m1 'HardeningEnforcer.*Focus request DENIED' | cut -c1-120)"
     fi
     sound_on || problems="$problems; no alarm sound is playing"
     if [ "$sdk" -ge 37 ]; then
@@ -4235,7 +4239,7 @@ s76() {
     fi
     on_screen "Turn off" 15 && tap_turn_off || problems="$problems; the ring could not be turned off: ${TURN_OFF_WHY:-no ring screen}"
     if [ -z "$problems" ]; then
-        pass "the ring service ran as system exempted (API $sdk), with the audio focus and its sound, and nothing was refused"
+        pass "the ring service ran as system exempted (API $sdk), its sound played, and nothing was refused"
     else
         fail "${problems#; }"
     fi

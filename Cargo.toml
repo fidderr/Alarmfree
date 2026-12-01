@@ -93,7 +93,7 @@ tokio = { version = "1", features = ["rt", "macros", "time"] }
 
 [patch.crates-io]
 # The SDK branch fgs-system-exempted (0.8.0: the ring service is a system exempted foreground service), until it is on crates.io.
-mobile-sentinel = { git = "https://github.com/fidderr/mobile-sentinel", rev = "127b8588bdde25ee3b3558eb4c2dae772241c1a8" }
+mobile-sentinel = { git = "https://github.com/fidderr/mobile-sentinel", rev = "0bde9a76ecf6bcaef48dd66dfe04a09adb73c304" }
 accesskit = { git = "https://github.com/fidderr/accesskit", rev = "f835f773c9259d3f71c8018810a96317465b5770" }
 accesskit_consumer = { git = "https://github.com/fidderr/accesskit", rev = "f835f773c9259d3f71c8018810a96317465b5770" }
 accesskit_android = { git = "https://github.com/fidderr/accesskit", rev = "f835f773c9259d3f71c8018810a96317465b5770" }

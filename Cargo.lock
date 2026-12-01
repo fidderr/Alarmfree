@@ -2937,7 +2937,7 @@ dependencies = [
 [[package]]
 name = "mobile-sentinel"
 version = "0.8.0"
-source = "git+https://github.com/fidderr/mobile-sentinel?rev=127b8588bdde25ee3b3558eb4c2dae772241c1a8#127b8588bdde25ee3b3558eb4c2dae772241c1a8"
+source = "git+https://github.com/fidderr/mobile-sentinel?rev=0bde9a76ecf6bcaef48dd66dfe04a09adb73c304#0bde9a76ecf6bcaef48dd66dfe04a09adb73c304"
 dependencies = [
  "android_logger",
  "chrono",
