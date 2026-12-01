@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: fidderr/mobile-sentinel
-          ref: 0bde9a76ecf6bcaef48dd66dfe04a09adb73c304 # branch fgs-system-exempted (SDK 0.8.0), until the SDK is published
+          ref: c629009c3ed261c7a2afe192f48cd5891b785cd7 # tag v0.8.0 (the crates.io release the Cargo.toml names)
           path: mobile-sentinel
       - uses: dtolnay/rust-toolchain@stable
         with:

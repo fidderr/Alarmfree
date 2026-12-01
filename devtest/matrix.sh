@@ -4223,7 +4223,7 @@ s76() {
     dev dumpsys audio > "$OUT/s76_audio.txt"
     problems=$(ring_service_problems)
     if [ "$sdk" -ge 36 ]; then
-        holds_audio_focus || problems="$problems; the ring does not hold the audio focus (another app was in front: $(top_activity))"
+        holds_audio_focus || problems="$problems; the ring does not hold the audio focus (the top activity was: $(top_activity))"
     elif [ "$sdk" -ge 35 ] && ! holds_audio_focus; then
         # Android 15 answers the ring's focus request with "DENIED" (AS.HardeningEnforcer, procState 4) on every run, with the old media
         # playback build as well (afg15, 2026-12-01): the sound plays all the same, only other apps' audio is not asked to stop.
