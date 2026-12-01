@@ -3014,8 +3014,13 @@ s55() {
     go_home
     wait_for 8 focus_in_app || problems="$problems; Home got away from the camera: $(focused_window)"
     # Android 12 removes the task it hid from recents, so the alarm comes back as a new screen.
+    # Android 10 to 13 leave the camera on top until its limit (8 s here); the full-screen intent then brings the ring back, a few seconds
+    # later on a busy machine, and its window is made again. One look and one press the moment the app is resumed missed the Scan
+    # button in 1 of 4 runs of CHAOS=1 CHAOS_SEED=11 CHAOS_HOG=3 on msd29 (also run 46684457959): wait for the app's screen on top and still.
+    wait_for 30 top_is_main || problems="$problems; the app's screen did not come back after Home: $(focused_window)"
+    UI_QUIET=1 await_ui 10 stable
     wait_for 10 scan_or_ring
-    is_there "Turn off" && tap "Turn off" 0 0.3
+    is_there SCAN || { is_there "Turn off" && tap "Turn off" 0 0.3; }
     on_screen SCAN 8 || problems="$problems; no scan button after Home"
     # A try, like the taps in the loop below: SCAN can be gone again when the challenge screen went back to the ring (its idle
     # time) between the look and the tap (run 45145328118, Android 10), and the loop says whether the camera opened.
