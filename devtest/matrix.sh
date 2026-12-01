@@ -4205,8 +4205,8 @@ s62p() {
 # 14), a ring with another app in front still holds the audio focus and plays (Android 15 grants focus to an app that is not in
 # front only while it runs a foreground service), Android 17 does not mute the alarm's player, and on no version did Android
 # refuse the service its type or its start.
-s71() {
-    scenario s71_ring_service_system_exempted
+s76() {
+    scenario s76_ring_service_system_exempted
     fresh
     next_minute 20
     seed a "$(alarm_json a "$T_H" "$T_M" "$EVERY_DAY" null)"
@@ -4219,8 +4219,8 @@ s71() {
         fail "$RING_WHY"
         return
     fi
-    ring_service_dump > "$OUT/s71_ring_service.txt"
-    dev dumpsys audio > "$OUT/s71_audio.txt"
+    ring_service_dump > "$OUT/s76_ring_service.txt"
+    dev dumpsys audio > "$OUT/s76_audio.txt"
     problems=$(ring_service_problems)
     if [ "$sdk" -ge 35 ]; then
         holds_audio_focus || problems="$problems; the ring does not hold the audio focus (another app was in front: $(top_activity))"
@@ -4230,8 +4230,8 @@ s71() {
         # Android 17 writes AudioHardening lines for an app that targets older than 37 even when nothing is held back ("would be"):
         # the old build (media playback) has the same lines. What counts is the outcome: the alarm's player is not muted.
         alarm_player_muted && problems="$problems; Android 17 muted the alarm's player"
-        hardening=$(grep -c "AudioHardening.*$PKG" "$OUT/s71_audio.txt")
-        [ "$hardening" = 0 ] || note "Android 17 lists $hardening AudioHardening line(s) for the app (advisory, the app targets below 37): $(grep -m1 "AudioHardening.*$PKG" "$OUT/s71_audio.txt" | cut -c1-160)"
+        hardening=$(grep -c "AudioHardening.*$PKG" "$OUT/s76_audio.txt")
+        [ "$hardening" = 0 ] || note "Android 17 lists $hardening AudioHardening line(s) for the app (advisory, the app targets below 37): $(grep -m1 "AudioHardening.*$PKG" "$OUT/s76_audio.txt" | cut -c1-160)"
     fi
     on_screen "Turn off" 15 && tap_turn_off || problems="$problems; the ring could not be turned off: ${TURN_OFF_WHY:-no ring screen}"
     if [ -z "$problems" ]; then
@@ -4252,7 +4252,7 @@ s71() {
 # The ring-screen probe (Home before a ring, what the main process does): by name only.
 . "$(dirname "$0")/ringprobe.sh"
 
-ALL="s01 s03 s04 s05 s06 s07 s07d s10 s11 s13 s13b s13d s14 s15 s16 s16b s17 s19 s22 s23a s23b s23c s25 s26x2 s28 s29 s30 s31 s32 s33 s34 s36 s37 s38 s39 s40 s42 s43 s44 s45 s46 s47 s48 s48b s48c s48d s49 s50 s51 s52 s53 s55 s56 s57 s58 s59 s60 s61 s62 s63 s63b s63c s63d s65 s66 s67 s68 s68b s69a s69b s69c s69d s70 big_screens s54"
+ALL="s01 s03 s04 s05 s06 s07 s07d s10 s11 s13 s13b s13d s14 s15 s16 s16b s17 s19 s22 s23a s23b s23c s25 s26x2 s28 s29 s30 s31 s32 s33 s34 s36 s37 s38 s39 s40 s42 s43 s44 s45 s46 s47 s48 s48b s48c s48d s49 s50 s51 s52 s53 s55 s56 s57 s58 s59 s60 s61 s62 s63 s63b s63c s63d s65 s66 s67 s68 s68b s69a s69b s69c s69d s70 s76 big_screens s54"
 ON_A_PHONE="s01 s03 s04 s05 s06 s07 s10 s15 s16 s16b s17 s22 s23a s23b s23c s25 s26x2 s28 s29 s30 s31 s32 s33 s36 s37 s38 s39 s42 s43 s45 s46 s47 s49 s50 s51 s52 s53 s55 s57 s58 s59 s61 s62"
 
 : > "$RESULTS"
