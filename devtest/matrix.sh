@@ -1894,18 +1894,21 @@ s45() {
         start_app
         on_screen "Do not show this here" 10
     fi
-    local problems="" first
+    local problems="" first hidden
     first=$(sn banner)
     [ -n "$first" ] || problems="$problems; nothing to hide"
     tap "Do not show this here" 0 0.5
-    [ "$(sn banner)" != "$first" ] || problems="$problems; still there after hiding"
+    # What the tap hid is what the app saved, not what `first` said: five minutes after a restart the boot signal warning comes up
+    # (it ranks above the one that was showing), and it can come between the two. The banner is compared by its check, not its text.
+    hidden=$(printf "SELECT prefs FROM settings;\n" | sql | sed -nE 's/.*hidden_warnings":\["([a-z_]+)".*/\1/p')
+    [ -n "$hidden" ] || problems="$problems; not saved"
+    [ "$(ui banner_check)" != "$hidden" ] || problems="$problems; still there after hiding"
     dev am force-stop "$PKG"
     start_app
     on_home 10
-    [ "$(sn banner)" != "$first" ] || problems="$problems; back after a restart"
-    printf "SELECT prefs FROM settings;\n" | sql | grep -q 'hidden_warnings":\["' || problems="$problems; not saved"
+    [ "$(ui banner_check)" != "$hidden" ] || problems="$problems; back after a restart"
     if [ -z "$problems" ]; then
-        pass "hid '$first', and it stays hidden"
+        pass "hid '$hidden' ('$first' was showing), and it stays hidden"
     else
         fail "${problems#; }"
     fi

@@ -185,6 +185,13 @@ pub fn run(ctx: &Rc<Ctx>, command: &str) -> String {
         // ahead of the system clock, `clock:fixed:<unix ms>` stops it, `clock:reset` lets it go.
         _ if command == "clock" || command.starts_with("clock:") => clock(command),
         "snapshot" => snapshot(&ui),
+        // Which check the banner on Home is about (its name in the settings), "none" without a banner: the text is the
+        // language's, and a warning that comes up later changes it.
+        "banner_check" => ctx
+            .problem
+            .get()
+            .map_or("none", crate::reliability::check_name)
+            .to_owned(),
         // The scan challenge's button: it needs the run, not just the window.
         "press:scan" => {
             super::challenge_run::scan_tap(ctx);
