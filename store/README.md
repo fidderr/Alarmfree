@@ -36,15 +36,21 @@ To make them again after the app changes: build the debug APK, then
 | Exact alarm | Yes, core functionality: Alarm clock |
 | Full-screen intent | Yes, core functionality: Alarm clock; pre-grant at install: Yes |
 
-### Foreground service (media playback)
+### Foreground service (system exempted)
+
+Since 0.7.3 the ring service is declared `systemExempted`, the type Android names for apps that hold `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM` and use a foreground service to continue alarms (permission `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`). The media playback declaration of 0.7.1 and earlier was rejected on 2026-12-01: Play reads media playback as playback the user starts. Pick the entry the form offers for this permission (system exempted / alarm); if the form has no such entry, choose the closest alarm option and use the answers below.
 
 | Question | Answer |
 |---|---|
-| Foreground service type | Media playback |
-| What the task does | Plays the alarm sound while an alarm rings, from the moment it goes off until the user stops it by completing the alarm's challenges or it reaches its ring limit. |
+| Foreground service type | System exempted (an alarm clock's service; the app holds `USE_EXACT_ALARM`) |
+| What the task does | Keeps an alarm ringing in the background. When the alarm time the user set arrives, the service plays the alarm sound and vibration and shows the ongoing alarm notification, from that moment until the user stops it by completing the alarm's challenges or it reaches its ring limit. |
 | What the user sees | The alarm screen over the lock screen and an ongoing notification for the ringing alarm. |
 | Impact if the system delays or stops it | The alarm would not ring, or would stop ringing, at the time the user set: the user oversleeps. |
-| Video | Upload `release/AlarmFree-foreground-service.mp4` (made by `devtest/store_video.sh`) to YouTube as *Unlisted* and paste the link. |
+| Video | Upload `release/AlarmFree-foreground-service.mp4` (made by `devtest/store_video.sh`, captions say system exempted) to YouTube as *Unlisted* and paste the link. |
+
+"What did you do to fix this issue?" (under 1000 characters):
+
+> The ringing alarm's foreground service was declared as Media Playback, which does not fit: the user does not start playback, the alarm rings by itself at the time they set. We changed the foreground service type to System Exempted, the type Android documents for apps that hold the exact alarm permission (USE_EXACT_ALARM) and use a foreground service to continue alarms in the background, and replaced the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission with FOREGROUND_SERVICE_SYSTEM_EXEMPTED. The new bundle (version 0.7.3, versionCode 12603) no longer contains the media playback permission or type; the app's only foreground service is the alarm's. We updated the declaration in App content and the declaration video, which shows an alarm the user set ringing over the lock screen from this service and stopping when they solve the challenge.
 
 ### Other permissions reviewers may ask about
 

@@ -165,7 +165,7 @@ dependencies = [
 
 [[package]]
 name = "alarmfree"
-version = "0.7.2"
+version = "0.7.3"
 dependencies = [
  "accesskit",
  "chrono",
@@ -2936,9 +2936,8 @@ dependencies = [
 
 [[package]]
 name = "mobile-sentinel"
-version = "0.7.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e084cf84b64e19f7a0678c5b41c7a1a8521e8d710bc83281b9059417c19b33"
+version = "0.8.0"
+source = "git+https://github.com/fidderr/mobile-sentinel?rev=127b8588bdde25ee3b3558eb4c2dae772241c1a8#127b8588bdde25ee3b3558eb4c2dae772241c1a8"
 dependencies = [
  "android_logger",
  "chrono",

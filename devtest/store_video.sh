@@ -1,5 +1,5 @@
 #!/bin/bash
-# The video Google Play asks for with the foreground service declaration (media playback): the
+# The video Google Play asks for with the foreground service declaration (system exempted, an alarm): the
 # user switches an alarm on and locks the phone, the alarm rings over the lock screen with its
 # sound playing from a foreground service, and solving the challenge stops both. Captions say
 # what happens, for the reviewer: a screen recording carries no sound.
@@ -87,7 +87,7 @@ C="$OUT/captions"
 mkdir -p "$C"
 printf 'The user switches on\nan alarm for %s.' "$HM" > "$C/1.txt"
 printf 'The phone is locked,\nthe app is in the background.' > "$C/2.txt"
-printf '%s: the alarm rings over the lock screen.\nIts sound plays from a foreground service\n(media playback). The recording has no audio.' "$HM" > "$C/3.txt"
+printf '%s: the alarm rings over the lock screen.\nIts sound plays from a foreground service\n(system exempted: an alarm). The recording has no audio.' "$HM" > "$C/3.txt"
 printf 'The user stops it by solving a sum.\nThe sound and the foreground service stop.' > "$C/4.txt"
 FONT="C\\:/Windows/Fonts/segoeui.ttf"
 cap() { # file from to
